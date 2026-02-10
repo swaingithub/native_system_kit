@@ -1,150 +1,290 @@
-
 # Native System Kit
 
-A powerful, production-grade Flutter plugin for accessing advanced native system features on Android and iOS. 
-Designed for enterprise apps, kiosks, and system utilities.
+**Advanced Native System APIs for Flutter**
 
-## Features
+Native System Kit is a production-grade Flutter plugin that exposes **advanced native operating system features** on Android and iOS. It enables precise control over **background execution, alarms, power management, hardware controls, and real-time system events**, making it ideal for **enterprise applications, kiosks, device management tools, and system utilities**.
 
-*   **Background Services**: Run persistent background tasks with foreground service support.
-*   **Exact Alarms**: Schedule precise alarms and notifications.
-*   **Power Management**: Control WakeLocks and check Battery Saver status.
-*   **Device Hardware**: 
-    *   **Flashlight**: Toggle the device torch.
-    *   **Brightness**: Get/Set System Brightness (with auto-permission handling on Android).
-    *   **Volume**: Get/Set Media Volume.
-    *   **Real-time Synchronization**: Listen to system volume and brightness changes.
-*   **System Info**:
-    *   Check Total/Free Disk Space.
-    *   Check Total/Free RAM.
-    *   Root/Jailbreak Detection.
-*   **Process Lifecycle**: Monitor app lifecycle events (Trim Memory, Low Memory).
-*   **System Events**: Listen to screen on/off, power connected/disconnected, and more.
+---
+
+## Overview
+
+Flutter applications operate within sandboxed environments that limit access to many **low-level OS capabilities**. Native System Kit bridges this gap by exposing **critical system APIs** through a unified, clean, and strongly typed Dart interface.
+
+It enables:
+
+* Persistent background services
+* Exact alarm scheduling
+* Power and battery optimization control
+* System hardware management
+* Real-time system event monitoring
+
+All while maintaining **native performance and platform reliability**.
+
+---
+
+## Key Features
+
+### Background Execution
+
+* Persistent foreground services (Android)
+* Background task execution (iOS)
+* Service lifecycle control
+* Battery-optimized task scheduling
+
+---
+
+### Alarm & Scheduling
+
+* Exact alarm scheduling (Android 12+ compliant)
+* High-precision task triggers
+* Background notification triggering
+
+---
+
+### Power Management
+
+* CPU and screen wake locks
+* Battery saver state detection
+* Battery optimization exclusion handling
+
+---
+
+### Device Hardware Control
+
+* Flashlight control
+* System brightness control
+* Media volume control
+* Real-time hardware state synchronization
+
+---
+
+### System Information
+
+* Free and total RAM detection
+* Free and total disk space detection
+* Root and jailbreak detection
+
+---
+
+### System Events
+
+* Screen on/off detection
+* Power connected/disconnected detection
+* Low-memory and trim-memory lifecycle events
+
+---
+
+## Platform Support
+
+| Platform | Minimum Version |
+| -------- | --------------- |
+| Android  | API 23+ (6.0)   |
+| iOS      | 12.0+           |
+
+---
 
 ## Installation
 
-Add this to your package's `pubspec.yaml` file:
+Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
   native_system_kit: ^0.0.1
 ```
 
+Then run:
+
+```bash
+flutter pub get
+```
+
+---
+
 ## Platform Setup
 
-### Android
+### Android Configuration
 
-Add the necessary permissions to your `android/app/src/main/AndroidManifest.xml` depending on the features you use:
+Add required permissions and service declarations to:
+
+`android/app/src/main/AndroidManifest.xml`
 
 ```xml
 <manifest ...>
-    <!-- Background Service -->
+
+    <!-- Foreground Services -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    
-    <!-- Power Manager -->
+
+    <!-- Power Management -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
-    <!-- Alarms (Android 12+) -->
+    <!-- Exact Alarms (Android 12+) -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <!-- Brightness Control -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
-    
+
     <application ...>
-        <!-- Register the Service -->
-        <service android:name="com.example.native_system_kit.NativeSystemKitService"
-            android:foregroundServiceType="dataSync" 
+
+        <service
+            android:name="com.example.native_system_kit.NativeSystemKitService"
+            android:foregroundServiceType="dataSync"
             android:exported="false" />
-            
-        <!-- Register Alarm Receiver -->
-        <receiver android:name="com.example.native_system_kit.AlarmReceiver" 
-            android:exported="false"/>
+
+        <receiver
+            android:name="com.example.native_system_kit.AlarmReceiver"
+            android:exported="false" />
+
     </application>
+
 </manifest>
 ```
 
-### iOS
+---
 
-Add the following keys to your `Info.plist` if you use specific features:
+### iOS Configuration
 
-*   **Background Tasks**: Enable "Background fetch" and "Background processing" in Xcode Capabilities.
-*   **Flashlight**:
-    ```xml
-    <key>NSCameraUsageDescription</key>
-    <string>Camera access is required to use the flashlight.</string>
-    ```
+Enable background capabilities in Xcode:
+
+* Background fetch
+* Background processing
+
+Add flashlight permission to `Info.plist` if using torch APIs:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Camera access is required to enable flashlight functionality.</string>
+```
+
+---
 
 ## Usage
 
-### 1. Device Hardware (Flashlight, Brightness, Volume)
+### Device Hardware Control
 
 ```dart
-// Toggle Flashlight
-await NativeSystemKit.instance.hardware.setFlashlight(true);
+final kit = NativeSystemKit.instance;
 
-// Set System Brightness (Android prompts for permission if needed)
-try {
-  await NativeSystemKit.instance.hardware.setBrightness(0.8);
-} on PlatformException catch (e) {
-  print("Permission missing: ${e.message}");
-}
+// Flashlight
+await kit.hardware.setFlashlight(true);
 
-// Listen for system changes (Two-way Sync)
-NativeSystemKit.instance.events.eventStream.listen((event) {
-  if (event == "android.media.VOLUME_CHANGED_ACTION" || event == "BRIGHTNESS_CHANGED") {
-     // Refresh your UI
-     NativeSystemKit.instance.hardware.getVolume().then((v) => print("New Volume: $v"));
+// Set brightness (prompts for permission on Android)
+await kit.hardware.setBrightness(0.7);
+
+// Listen for real-time changes
+kit.events.eventStream.listen((event) {
+  if (event == "VOLUME_CHANGED" || event == "BRIGHTNESS_CHANGED") {
+    kit.hardware.getVolume().then(print);
   }
 });
 ```
 
-### 2. System Info
+---
+
+### System Information
 
 ```dart
-int freeRam = await NativeSystemKit.instance.info.getFreeRam();
-int totalSpace = await NativeSystemKit.instance.info.getTotalDiskSpace();
-bool isRooted = await NativeSystemKit.instance.info.isDeviceRooted();
+final info = NativeSystemKit.instance.info;
+
+int freeRam = await info.getFreeRam();
+int totalDisk = await info.getTotalDiskSpace();
+bool rooted = await info.isDeviceRooted();
 
 print("Free RAM: ${freeRam / 1024 / 1024} MB");
 ```
 
-### 3. Background Service
+---
+
+### Background Services
 
 ```dart
-// Start a persistent foreground service (Android) / KeepAlive (iOS)
 await NativeSystemKit.instance.service.startPersistentService(
-  title: "My App Service",
-  content: "Monitoring sensors..."
+  title: "System Monitor",
+  content: "Running background tasks",
 );
 
 // Stop service
 await NativeSystemKit.instance.service.stopPersistentService();
 ```
 
-### 4. Alarms & Scheduling
+---
+
+### Alarm Scheduling
 
 ```dart
-// Request permission first (Android 12+)
-if (await NativeSystemKit.instance.alarm.requestExactAlarmPermission()) {
-  await NativeSystemKit.instance.alarm.scheduleExact(
-    alarmId: "daily_reminder",
+final alarm = NativeSystemKit.instance.alarm;
+
+// Request permission (Android 12+)
+if (await alarm.requestExactAlarmPermission()) {
+  await alarm.scheduleExact(
+    alarmId: "daily_sync",
     triggerTime: DateTime.now().add(const Duration(hours: 1)),
   );
 }
 ```
 
-### 5. Power Management
+---
+
+### Power Management
 
 ```dart
-// Keep screen on / CPU running
-await NativeSystemKit.instance.power.acquireWakeLock(timeout: 30000); // 30 seconds
+final power = NativeSystemKit.instance.power;
 
-// Release
-await NativeSystemKit.instance.power.releaseWakeLock();
+// Acquire wake lock
+await power.acquireWakeLock(timeout: 30000);
+
+// Release wake lock
+await power.releaseWakeLock();
 ```
+
+---
+
+## Architecture Overview
+
+```
+Flutter Application
+        ↓
+NativeSystemKit (Dart API Layer)
+        ↓
+Platform Channels
+   (Method + Event Channels)
+        ↓
+Android (Kotlin)  → PowerManager, AlarmManager, System APIs
+iOS (Swift)       → BackgroundTasks, Device APIs
+```
+
+This layered design ensures:
+
+* Native-level performance
+* Reliable background execution
+* Clean platform separation
+* Scalable system feature expansion
+
+---
+
+## Recommended Use Cases
+
+* Enterprise device management
+* Kiosk and POS systems
+* Industrial monitoring
+* Healthcare monitoring
+* Logistics and fleet management
+* Background processing utilities
+
+---
+
+## Roadmap
+
+* JobScheduler abstraction
+* WorkManager integration
+* Persistent socket background tasks
+* Advanced power profiling APIs
+* System performance metrics
+
+---
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT License © 2026
+Designed for advanced Flutter system-level development.

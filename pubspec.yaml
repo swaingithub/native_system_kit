@@ -1,6 +1,6 @@
 name: native_system_kit
 description: "A production-grade Flutter plugin for advanced native system features (Background Services, Alarms, Hardware Control, System Info)."
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/example/native_system_kit
 repository: https://github.com/example/native_system_kit
 issue_tracker: https://github.com/example/native_system_kit/issues
